@@ -646,13 +646,13 @@
             </thead>
             <tbody>
                 @php
-                    // Grade color logic: red if score <= 69
+                    // Grade color logic: red if score < 70
                     $color = function ($val) {
                         if ($val === null || $val === '') {
                             return 'blue-grade';
                         }
 
-                        return $val <= 69 ? 'red-grade' : 'blue-grade';
+                        return $val <= 70 ? 'red-grade' : 'blue-grade';
                     };
 
                     // Display value
