@@ -743,81 +743,97 @@
                         $totalCols += 11; // All columns
                     }
                 @endphp
+                @php
+                    $colHasI = [];
+                    foreach ($grades as $gradeRow) {
+                        $colHasI['p1'] = ($colHasI['p1'] ?? false) || $isIncomplete($gradeRow->period1);
+                        $colHasI['p2'] = ($colHasI['p2'] ?? false) || $isIncomplete($gradeRow->period2);
+                        $colHasI['p3'] = ($colHasI['p3'] ?? false) || $isIncomplete($gradeRow->period3);
+                        $colHasI['exam1'] = ($colHasI['exam1'] ?? false) || $isIncomplete($gradeRow->exam1);
+                        $colHasI['semester1'] = ($colHasI['semester1'] ?? false) || ($isIncomplete($gradeRow->period1) || $isIncomplete($gradeRow->period2) || $isIncomplete($gradeRow->period3) || $isIncomplete($gradeRow->exam1));
+                        $colHasI['p4'] = ($colHasI['p4'] ?? false) || $isIncomplete($gradeRow->period4);
+                        $colHasI['p5'] = ($colHasI['p5'] ?? false) || $isIncomplete($gradeRow->period5);
+                        $colHasI['p6'] = ($colHasI['p6'] ?? false) || $isIncomplete($gradeRow->period6);
+                        $colHasI['exam2'] = ($colHasI['exam2'] ?? false) || $isIncomplete($gradeRow->exam2);
+                        $colHasI['semester2'] = ($colHasI['semester2'] ?? false) || ($isIncomplete($gradeRow->period4) || $isIncomplete($gradeRow->period5) || $isIncomplete($gradeRow->period6) || $isIncomplete($gradeRow->exam2));
+                    }
+                    $colHasI['yearly'] = ($colHasI['semester1'] ?? false) || ($colHasI['semester2'] ?? false);
+                @endphp
                 <tr style="background:#f3f4f6; font-weight: bold;">
                     <td>Average</td>
 
                     @if (in_array($period, ['p1', 'semester1', 'yearly']))
                         @php $avgVal = $periodAverages['p1'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['p1'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['p1'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
 
                     @if (in_array($period, ['p2', 'semester1', 'yearly']))
                         @php $avgVal = $periodAverages['p2'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['p2'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['p2'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
 
                     @if (in_array($period, ['p3', 'semester1', 'yearly']))
                         @php $avgVal = $periodAverages['p3'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['p3'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['p3'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
 
                     @if (in_array($period, ['semester1', 'yearly']))
                         {{-- ✅ FIXED: exam1 average --}}
                         @php $avgVal = $periodAverages['exam1'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['exam1'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['exam1'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
 
                         @php $avgVal = $periodAverages['semester1'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['semester1'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['semester1'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
 
                     @if (in_array($period, ['p4', 'semester2', 'yearly']))
                         @php $avgVal = $periodAverages['p4'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['p4'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['p4'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
 
                     @if (in_array($period, ['p5', 'semester2', 'yearly']))
                         @php $avgVal = $periodAverages['p5'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['p5'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['p5'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
 
                     @if (in_array($period, ['p6', 'semester2', 'yearly']))
                         @php $avgVal = $periodAverages['p6'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['p6'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['p6'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
 
                     @if (in_array($period, ['semester2', 'yearly']))
                         {{-- ✅ FIXED: exam2 average --}}
                         @php $avgVal = $periodAverages['exam2'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['exam2'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['exam2'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
 
                         @php $avgVal = $periodAverages['semester2'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['semester2'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['semester2'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
 
                     @if ($period === 'yearly')
                         @php $avgVal = $periodAverages['yearly'][$enrollment->id] ?? null; @endphp
-                        <td class="{{ $avgVal === null ? 'red-grade' : $color($avgVal) }}">
-                            <strong>{{ $avgVal === null ? 'I' : round($avgVal, 2) }}</strong>
+                        <td class="{{ (($colHasI['yearly'] ?? false) ? 'red-grade' : ($avgVal === null ? 'red-grade' : $color($avgVal))) }}">
+                            <strong>{{ (($colHasI['yearly'] ?? false) ? 'I' : ($avgVal === null ? 'I' : round($avgVal, 2))) }}</strong>
                         </td>
                     @endif
                 </tr>
