@@ -650,7 +650,7 @@
                             return 'blue-grade';
                         }
 
-                        return $val <= 70 ? 'red-grade' : 'blue-grade';
+                        return $val < 70 ? 'red-grade' : 'blue-grade';
                     };
 
                     // Display value
