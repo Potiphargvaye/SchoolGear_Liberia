@@ -121,7 +121,7 @@ class Index extends Component
 
         Admission::create([
             'school_id' => $this->currentSchoolId(),
-            'admission_number' => $service->generateForAdmission(),
+            'admission_number' => $service->generateForAdmission($this->currentSchoolId()),
             'applicant_name' => $this->applicant_name,
             'age' => $this->age,
             'gender' => $this->gender,

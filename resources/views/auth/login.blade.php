@@ -423,12 +423,16 @@
                                     </span>
                                 </span>
                                 <input type="text" name="login" id="credential" value="{{ old('login') }}"
-                                    placeholder="EMMMBHS2026/001" required autofocus
+                                    placeholder="e.g. JHS2026/0001" required autofocus
                                     class="w-full rounded-lg border border-slate-300 pl-14 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sg-sky focus:border-sg-sky transition">
                             </div>
                             @error('login')
                                 <p class="text-xs text-red-700 mt-1">{{ $message }}</p>
                             @enderror
+                            <p class="text-[11px] text-slate-500 mt-1">
+                                Your Student ID is your school's prefix, then the year and number.
+                                Staff can sign in with their email.
+                            </p>
                         </div>
 
                         <!-- Password -->
@@ -543,7 +547,7 @@
             if (isStudent) {
                 credentialLabel.textContent = 'Registration ID';
                 credentialInput.type = 'text';
-                credentialInput.placeholder = 'EMMMBHS2026/0001';
+                credentialInput.placeholder = 'e.g. JHS2026/0001';
             } else {
                 credentialLabel.textContent = 'Email Address';
                 credentialInput.type = 'email';

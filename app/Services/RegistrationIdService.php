@@ -292,20 +292,24 @@ class RegistrationIdService
     /**
      * Generate the next unique School Registration ID.
      *
-     * Format: SGL/{year}/{3-digit sequence} — e.g. SGL/2026/001
+     * Format: SGL{year}/{001} — e.g. SGL2026/001
      *
      * Same algorithm/convention as generate() and generateForStaff(),
      * applied to the schools table instead of users. Phase 2 addition.
+     * Counter stays global across all schools; only the format changes.
      */
     public function generateForSchool(): string
     {
         $year = now()->year;
-        $prefix = "SGL/{$year}/";
+        $prefix = "SGL{$year}";
 
         // withoutGlobalScopes() includes soft-deleted rows, which still
         // occupy the unique index on registration_id.
         $lastId = \App\Models\School::withoutGlobalScopes()
-            ->where('registration_id', 'like', $prefix . '%')
+            ->where(function ($q) use ($prefix, $year) {
+                $q->where('registration_id', 'like', "{$prefix}/%")
+                  ->orWhere('registration_id', 'like', "SGL/{$year}/%");
+            })
             ->orderByDesc('registration_id')
             ->value('registration_id');
 
@@ -316,11 +320,16 @@ class RegistrationIdService
         }
 
         do {
-            $registrationId = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+            $padded = str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+            $registrationId = "SGL{$year}/{$padded}";
+            $legacyId = "SGL/{$year}/{$padded}";
             $nextNumber++;
         } while (
             \App\Models\School::withoutGlobalScopes()
-            ->where('registration_id', $registrationId)
+            ->where(function ($q) use ($registrationId, $legacyId) {
+                $q->where('registration_id', $registrationId)
+                  ->orWhere('registration_id', $legacyId);
+            })
             ->exists()
         );
 
@@ -330,39 +339,57 @@ class RegistrationIdService
     /**
      * Generate the next unique Admission Number.
      *
-     * Format: ADM/{year}/{5-digit sequence} — e.g. ADM/2026/00001
+     * Format: ADM{year}/{00001} — e.g. ADM2026/00001
      *
-     * Global, platform-wide sequence, same convention as generateForStaff()
-     * and generateForSchool() — admission_number is not used for login,
-     * so no per-school scoping constraint applies here.
+     * Per-school, per-year sequence. Matches both legacy 'ADM/{YEAR}/n'
+     * and new 'ADM{YEAR}/n' formats. Existing numbers are never rewritten.
      */
-    public function generateForAdmission(): string
+    public function generateForAdmission(?int $schoolId): string
     {
-        $year = now()->year;
+        return DB::transaction(function () use ($schoolId) {
+            $year = now()->year;
 
-        $lastAdmission = \App\Models\Admission::orderByDesc('id')->first();
+            if ($schoolId) {
+                \App\Models\School::where('id', $schoolId)->lockForUpdate()->first();
+            }
 
-        $nextNumber = 1;
+            $pattern1 = "ADM{$year}/%";
+            $pattern2 = "ADM/{$year}/%";
+            $regex = '/^ADM\/?' . preg_quote("{$year}/", '/') . '(\d+)$/';
 
-        if (
-            $lastAdmission &&
-            preg_match('/(\d+)$/', $lastAdmission->admission_number, $matches)
-        ) {
-            $nextNumber = (int) $matches[1] + 1;
-        }
+            $query = \App\Models\Admission::where(function ($q) use ($pattern1, $pattern2) {
+                $q->where('admission_number', 'like', $pattern1)
+                  ->orWhere('admission_number', 'like', $pattern2);
+            });
+            if ($schoolId) {
+                $query->where('school_id', $schoolId);
+            }
 
-        do {
-            $admissionNumber =
-                'ADM/' .
-                $year .
-                '/' .
-                str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
+            $max = 0;
+            foreach ($query->pluck('admission_number') as $number) {
+                if (preg_match($regex, $number, $matches)) {
+                    $max = max($max, (int) $matches[1]);
+                }
+            }
 
-            $nextNumber++;
-        } while (
-            \App\Models\Admission::where('admission_number', $admissionNumber)->exists()
-        );
+            $next = $max + 1;
+            $admissionNumber = "ADM{$year}/" . str_pad($next, 5, '0', STR_PAD_LEFT);
 
-        return $admissionNumber;
+            $existsQuery = \App\Models\Admission::where('admission_number', $admissionNumber);
+            if ($schoolId) {
+                $existsQuery->where('school_id', $schoolId);
+            }
+
+            while ($existsQuery->exists()) {
+                $next++;
+                $admissionNumber = "ADM{$year}/" . str_pad($next, 5, '0', STR_PAD_LEFT);
+                $existsQuery = \App\Models\Admission::where('admission_number', $admissionNumber);
+                if ($schoolId) {
+                    $existsQuery->where('school_id', $schoolId);
+                }
+            }
+
+            return $admissionNumber;
+        });
     }
 }
