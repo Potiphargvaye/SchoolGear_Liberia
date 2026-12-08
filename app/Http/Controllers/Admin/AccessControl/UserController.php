@@ -220,8 +220,9 @@ class UserController extends Controller
         //Generate Staff Registration ID (scoped to the creator's school)
 
 
+        // Pass the creator's school_id (NULL for platform admins -> 'SGL' prefix).
         $registrationId = (new \App\Services\RegistrationIdService())
-            ->generateForStaff();
+            ->generateForStaff(Auth::user()->school_id);
         /*
     |--------------------------------------------------------------------------
     | Create User (inherits creator's school_id — Phase 3 behavior, unchanged)
@@ -542,3 +543,4 @@ class UserController extends Controller
         );
     }
 }
+

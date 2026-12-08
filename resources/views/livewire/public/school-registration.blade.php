@@ -168,6 +168,21 @@
             </div>
             {{-- END ADDED BLOCK --}}
 
+            {{-- ID Prefix field --}}
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    ID Prefix <span class="text-slate-400 font-normal">(optional)</span>
+                </label>
+                <input type="text" wire:model.live="id_prefix" maxlength="8" placeholder="e.g. JHS"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm uppercase focus:ring-2 focus:ring-sg-sky focus:border-sg-sky">
+                <p class="mt-1 text-[11px] text-slate-500">
+                    Leave blank to generate automatically. 2–8 chars, A-Z0-9.
+                </p>
+                @error('id_prefix')
+                    <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div class="pt-4 flex justify-end">
                 <button wire:click="nextStep" type="button" wire:loading.attr="disabled" wire:target="nextStep"
                     class="bg-gradient-to-r from-sg-primary to-sg-sky text-white font-semibold px-8 py-3 rounded-lg text-sm hover:brightness-105 transition disabled:opacity-70">
@@ -316,6 +331,10 @@
                             <dd class="font-medium text-slate-800">{{ $short_name }}</dd>
                         </div>
                     @endif
+                    <div class="flex justify-between">
+                        <dt>ID Prefix</dt>
+                        <dd class="font-medium text-slate-800">{{ $id_prefix ?: 'Generated automatically' }}</dd>
+                    </div>
                 </dl>
             </div>
             <div class="bg-sg-bg rounded-xl p-5 space-y-3">
@@ -328,6 +347,25 @@
                     <div class="flex justify-between">
                         <dt>Email</dt>
                         <dd class="font-medium text-slate-800">{{ $owner_email }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            {{-- Live ID Preview Card --}}
+            <div class="bg-sg-bg rounded-xl p-5 space-y-3">
+                <h3 class="text-sm font-semibold text-sg-primaryDark uppercase tracking-wide">ID Preview</h3>
+                <dl class="text-sm text-slate-600 space-y-1">
+                    <div class="flex justify-between">
+                        <dt>Students</dt>
+                        <dd class="font-medium text-slate-800 font-mono">
+                            {{ strlen((string) trim($id_prefix)) > 0 ? strtoupper((string) $id_prefix) . date('Y') . '/0001' : 'Generated automatically' }}
+                        </dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt>Staff</dt>
+                        <dd class="font-medium text-slate-800 font-mono">
+                            Staff/{{ strlen((string) trim($id_prefix)) > 0 ? strtoupper((string) $id_prefix) . date('Y') . '/001' : 'Generated automatically' }}
+                        </dd>
                     </div>
                 </dl>
             </div>

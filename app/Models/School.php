@@ -17,6 +17,7 @@ class School extends Model
         'registration_id',
         'school_name',
         'short_name',
+        'id_prefix',
         'slug',
         'email',
         'phone',
@@ -79,5 +80,17 @@ class School extends Model
             ->implode('');
 
         return $initials ?: strtoupper(substr($this->school_name, 0, 2));
+    }
+
+    /**
+     * Whether this school's ID prefix is locked.
+     *
+     * Locked once an id_prefix has been saved (set at creation or on the
+     * first issued ID for pre-existing schools). A locked prefix can no
+     * longer be changed.
+     */
+    public function isIdPrefixLocked(): bool
+    {
+        return (bool) $this->id_prefix;
     }
 }

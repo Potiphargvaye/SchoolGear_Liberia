@@ -374,6 +374,7 @@
                     <span class="legend-item" role="listitem"><span class="score score--good">80-89</span>Good</span>
                     <span class="legend-item" role="listitem"><span class="score score--excellent">90-100</span>Excellent</span>
                     <span class="legend-item" role="listitem"><span class="score score--none">-</span>Not published</span>
+                    <span class="legend-item" role="listitem"><span class="score score--none">I</span>Incomplete (a mark is still missing)</span>
                 </div>
 
                 <div class="grades-table-wrap">

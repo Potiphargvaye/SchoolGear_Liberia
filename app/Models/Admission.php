@@ -83,7 +83,9 @@ class Admission extends Model
                 'date_of_admission' => now()->toDateString(),
             ]);
 
-            $registrationId = (new \App\Services\RegistrationIdService())->generate();
+            // Per-school sequence: pass the admission's school_id so the
+            // student ID uses that school's prefix (never rewritten for old IDs).
+            $registrationId = (new \App\Services\RegistrationIdService())->generate($this->school_id);
 
             $studentUser = User::create([
                 'school_id' => $this->school_id,
@@ -136,3 +138,4 @@ class Admission extends Model
         $this->update(['status' => 'withdrawn']);
     }
 }
+

@@ -251,6 +251,25 @@
                                     </p>
                                 </div>
                                 <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                        ID Prefix <span class="text-slate-400 font-normal">(optional)</span>
+                                    </label>
+                                    <input type="text" wire:model.live="id_prefix" maxlength="8"
+                                        placeholder="e.g. JHS"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm uppercase">
+                                    <p class="mt-1 text-[11px] text-slate-500">
+                                        Leave blank to generate automatically. 2–8 chars, A-Z0-9.
+                                    </p>
+                                    @error('id_prefix')
+                                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                                <div class="md:col-span-2">
+                                    <p class="mt-1 text-[11px] text-slate-500">
+                                        Live preview: {{ strlen((string) trim($id_prefix)) > 0 ? strtoupper((string) $id_prefix) . date('Y') . '/0001 (students) · Staff/' : '' }}{{ strlen((string) trim($id_prefix)) > 0 ? strtoupper((string) $id_prefix) . date('Y') . '/001' : 'Generated automatically' }}
+                                    </p>
+                                </div>
+                                <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">School Email
                                         *</label>
                                     <input type="email" wire:model="school_email"
@@ -425,6 +444,21 @@
                                 placeholder="e.g. MZBSPS"
                                 class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
                             @error('edit_short_name')
+                                <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                ID Prefix <span class="text-slate-400 font-normal">(optional)</span>
+                            </label>
+                            <input type="text" wire:model.live="edit_id_prefix" maxlength="8"
+                                {{ $edit_id_prefix_locked ? 'disabled' : '' }}
+                                placeholder="e.g. JHS"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm uppercase {{ $edit_id_prefix_locked ? 'bg-slate-100 cursor-not-allowed' : '' }}">
+                            <p class="mt-1 text-[11px] text-slate-500">
+                                {{ $edit_id_prefix_locked ? 'Locked — cannot be changed after first ID issued.' : 'Leave blank to keep current prefix.' }}
+                            </p>
+                            @error('edit_id_prefix')
                                 <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                             @enderror
                         </div>

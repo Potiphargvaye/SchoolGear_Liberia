@@ -27,6 +27,7 @@ class SchoolRegistration extends Component
     // Step 1 — School Information
     public $school_name;
     public $short_name;
+    public $id_prefix;
     public $school_email;
     public $phone;
     public string $phoneCountry = AfricanPhoneCountries::DEFAULT_COUNTRY;
@@ -53,6 +54,7 @@ class SchoolRegistration extends Component
             1 => [
                 'school_name' => 'required|string|max:255',
                 'short_name' => 'nullable|string|max:20',
+                'id_prefix' => 'nullable|string|max:8|regex:/^[A-Z0-9]{2,8}$/|not_in:SGL,ADMIN,TEST,STAFF,STU|unique:schools,id_prefix',
                 'school_email' => 'required|email|unique:schools,email',
                 'phone' => $phoneCountries
                     ? ['nullable', 'string', 'max:30', 'regex:/^\+[1-9]\d{6,14}$/']
@@ -100,6 +102,11 @@ class SchoolRegistration extends Component
         ]);
     }
 
+    public function updatedIdPrefix(): void
+    {
+        $this->id_prefix = strtoupper(trim((string) $this->id_prefix));
+    }
+
     public function register()
     {
         // Re-validate everything on final submit, in case of tampering
@@ -109,19 +116,34 @@ class SchoolRegistration extends Component
 
         $this->submitting = true;
 
-        [$school, $owner] = DB::transaction(function () {
+        // Move logo store outside the retry loop so a file is stored only once.
+        $logoPath = $this->logo ? $this->logo->store('schools/logos', 'public') : null;
+
+        $retried = false;
+        while (true) {
+            try {
+                [$school, $owner] = DB::transaction(function () use ($logoPath) {
             $service = new RegistrationIdService();
+
+            // Resolve prefix BEFORE School::create — inside the same transaction.
+            $prefix = $service->resolvePrefix(
+                null,
+                $this->id_prefix ?: null,
+                $this->school_name,
+                $this->short_name
+            );
 
             $school = School::create([
                 'registration_id' => $service->generateForSchool(),
                 'school_name' => $this->school_name,
-                'short_name' => $this->short_name ?: null,   // ← ADD THIS LINE
+                'short_name' => $this->short_name ?: null,
+                'id_prefix' => $prefix,
                 'email' => $this->school_email,
                 'phone' => $this->phone,
                 'address' => $this->address,
                 'country' => $this->country ?: 'Liberia',
                 'city' => $this->city,
-                'logo' => $this->logo ? $this->logo->store('schools/logos', 'public') : null,
+                'logo' => $logoPath,
                 'trial_start_date' => now()->toDateString(),
                 'trial_end_date' => now()->addDays(School::FREE_TRIAL_DAYS)->toDateString(),
                 'subscription_status' => 'trial',
@@ -130,7 +152,7 @@ class SchoolRegistration extends Component
 
             $owner = User::create([
                 'school_id' => $school->id,
-                'registration_id' => $service->generateForStaff(),
+                'registration_id' => $service->generateForStaff($school->id),
                 'name' => $this->owner_name,
                 'email' => $this->owner_email,
                 'password' => Hash::make($this->owner_password),
@@ -144,7 +166,16 @@ class SchoolRegistration extends Component
             $school->save();
 
             return [$school, $owner];
-        });
+                });
+                break;
+            } catch (\Illuminate\Database\QueryException $e) {
+                if ($retried || ! str_contains($e->getMessage(), 'schools_id_prefix_unique')) {
+                    throw $e;
+                }
+                $retried = true;
+                $this->id_prefix = null;
+            }
+        }
 
         try {
             Mail::to($owner->email)->send(new SchoolRegistrationConfirmation($school, $owner));

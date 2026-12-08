@@ -37,7 +37,10 @@ class Index extends Component
     --------------------------*/
     public $school_name;
     public $short_name = '';
+    public $id_prefix = '';
     public $edit_short_name;
+    public $edit_id_prefix;
+    public $edit_id_prefix_locked = false;
     public $school_email;
     public $phone;
     public $address;
@@ -102,6 +105,16 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function updatedIdPrefix(): void
+    {
+        $this->id_prefix = strtoupper(trim((string) $this->id_prefix));
+    }
+
+    public function updatedEditIdPrefix(): void
+    {
+        $this->edit_id_prefix = strtoupper(trim((string) $this->edit_id_prefix));
+    }
+
     /* -------------------------
         Create School + Owner
     --------------------------*/
@@ -113,6 +126,7 @@ class Index extends Component
 
         $this->validate([
             'school_name' => 'required|string|max:255',
+            'id_prefix' => 'nullable|string|max:8|regex:/^[A-Z0-9]{2,8}$/|not_in:SGL,ADMIN,TEST,STAFF,STU|unique:schools,id_prefix',
             'school_email' => 'required|email|unique:schools,email',
             'phone' => 'nullable|string|max:30',
             'address' => 'nullable|string|max:255',
@@ -126,9 +140,13 @@ class Index extends Component
 
         ]);
 
-        [$school, $owner] = DB::transaction(function () {
-            $logoPath = $this->logo ? $this->logo->store('schools/logos', 'public') : null;
+        // Move logo store outside the retry loop so a file is stored only once.
+        $logoPath = $this->logo ? $this->logo->store('schools/logos', 'public') : null;
 
+        $retried = false;
+        while (true) {
+            try {
+                [$school, $owner] = DB::transaction(function () use ($logoPath) {
             $service = new \App\Services\RegistrationIdService();
 
             /*
@@ -138,10 +156,20 @@ class Index extends Component
             */
             $schoolRegistrationId = $service->generateForSchool();
 
+            // Resolve prefix BEFORE School::create — inside the same transaction.
+            // Pass short_name for default-prefix derivation.
+            $prefix = $service->resolvePrefix(
+                null,
+                $this->id_prefix ?: null,
+                $this->school_name,
+                $this->short_name
+            );
+
             $school = School::create([
                 'registration_id' => $schoolRegistrationId,
                 'school_name' => $this->school_name,
                 'short_name' => $this->short_name ?: null,
+                'id_prefix' => $prefix,
                 'email' => $this->school_email,
                 'phone' => $this->phone,
                 'logo' => $logoPath,
@@ -159,7 +187,8 @@ class Index extends Component
             | 2. Create the Owner/User account — same convention as staff accounts
             |--------------------------------------------------------------------------
             */
-            $userRegistrationId = $service->generateForStaff();
+            // Pass the new school's id so the owner account uses this school's prefix.
+            $userRegistrationId = $service->generateForStaff($school->id);
 
             $owner = User::create([
                 'school_id' => $school->id,
@@ -187,7 +216,16 @@ class Index extends Component
             $school->save();
 
             return [$school, $owner];
-        });
+                });
+                break;
+            } catch (\Illuminate\Database\QueryException $e) {
+                if ($retried || ! str_contains($e->getMessage(), 'schools_id_prefix_unique')) {
+                    throw $e;
+                }
+                $retried = true;
+                $this->id_prefix = null;
+            }
+        }
 
         if ($owner->email) {
             $adminName = auth()->user()?->name;
@@ -217,8 +255,9 @@ class Index extends Component
             }
         }
 
-        $this->reset(['school_name', 'school_email', 'phone', 'address', 'city', 'logo', 'owner_name', 'owner_email', 'owner_password', 'owner_password_confirmation', 'showAddModal']);
+        $this->reset(['school_name', 'id_prefix', 'school_email', 'phone', 'address', 'city', 'logo', 'owner_name', 'owner_email', 'owner_password', 'owner_password_confirmation', 'showAddModal']);
         $this->country = 'Liberia';
+        $this->id_prefix = '';
 
         $this->dispatch('notify', message: 'School and Owner account created successfully!', type: 'success');
     }
@@ -249,7 +288,9 @@ class Index extends Component
 
         $this->edit_school_id = $school->id;
         $this->edit_school_name = $school->school_name;
-        $this->edit_short_name = $school->short_name;   // ← ADD THIS LINE
+        $this->edit_short_name = $school->short_name;
+        $this->edit_id_prefix = $school->id_prefix;
+        $this->edit_id_prefix_locked = $school->isIdPrefixLocked();
         $this->edit_email = $school->email;
         $this->edit_phone = $school->phone;
         $this->edit_address = $school->address;
@@ -271,7 +312,10 @@ class Index extends Component
 
         $this->validate([
             'edit_school_name' => 'required|string|max:255',
-            'edit_short_name' => 'nullable|string|max:20',   // ← ADD THIS LINE
+            'edit_short_name' => 'nullable|string|max:20',
+            'edit_id_prefix' => $this->edit_id_prefix_locked
+                ? 'nullable|string|max:8'
+                : 'nullable|string|max:8|regex:/^[A-Z0-9]{2,8}$/|not_in:SGL,ADMIN,TEST,STAFF,STU|unique:schools,id_prefix,' . $this->edit_school_id,
             'edit_email' => 'required|email|unique:schools,email,' . $this->edit_school_id,
             'edit_phone' => 'nullable|string|max:30',
             'edit_address' => 'nullable|string|max:255',
@@ -284,9 +328,11 @@ class Index extends Component
 
         $school = School::findOrFail($this->edit_school_id);
 
+        // $school is loaded via findOrFail above; safe to access ->id_prefix.
         $data = [
             'school_name' => $this->edit_school_name,
-            'short_name' => $this->edit_short_name ?: null,   // ← ADD THIS LINE
+            'short_name' => $this->edit_short_name ?: null,
+            'id_prefix' => $this->edit_id_prefix_locked ? $school->id_prefix : ($this->edit_id_prefix ?: null),
             'email' => $this->edit_email,
             'phone' => $this->edit_phone,
             'address' => $this->edit_address,
@@ -302,6 +348,8 @@ class Index extends Component
 
         $school->update($data);
 
+        $this->edit_id_prefix = '';
+        $this->edit_id_prefix_locked = false;
         $this->showEditModal = false;
         $this->dispatch('notify', message: 'School updated successfully!', type: 'success');
     }
