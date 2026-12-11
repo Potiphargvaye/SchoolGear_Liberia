@@ -8,7 +8,7 @@
   --sg-contact-muted: #566078;
   background: #fff;
   color: var(--sg-contact-ink);
-  padding-top: clamp(76px, 8vw, 104px);
+ padding-top: clamp(96px, 9vw, 112px);
 }
 
 .sg-contact *,
@@ -38,6 +38,7 @@
 .sg-contact p,
 .sg-contact a { color: var(--sg-contact-ink); }
 
+
 .sg-contact-hero { padding-bottom: 52px; }
 .sg-contact-breadcrumb { color: var(--sg-contact-muted) !important; font-size: 13px; margin-bottom: 14px; }
 .sg-contact-breadcrumb a { color: var(--sg-contact-primary) !important; font-weight: 600; }
@@ -58,6 +59,7 @@
 .sg-contact-hero-subtitle { font-size: clamp(16px, 2vw, 19px); line-height: 1.7; max-width: 720px; }
 .sg-contact-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; }
 
+.sg-contact-hero-subtitle { margin-bottom: 25px; }
 .sg-contact-button {
   align-items: center;
   border: 1px solid transparent;
@@ -153,7 +155,7 @@
 }
 
 @media (max-width: 575.98px) {
-  .sg-contact { padding-top: 70px; }
+  .sg-contact { padding-top: 96px; }
   .sg-contact-hero { padding-bottom: 34px; }
   .sg-contact-section { padding: 46px 0; }
   .sg-contact-button { width: 100%; }

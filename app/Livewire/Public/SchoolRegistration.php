@@ -30,7 +30,7 @@ class SchoolRegistration extends Component
     public $id_prefix;
     public $school_email;
     public $phone;
-    public string $phoneCountry = AfricanPhoneCountries::DEFAULT_COUNTRY;
+    public string $phoneCountry = 'BJ';
     public string $phoneNational = '';
     public $address;
     public $country = 'Liberia';

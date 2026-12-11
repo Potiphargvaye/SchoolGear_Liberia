@@ -87,12 +87,12 @@
 .sg-pricing .sg-pricing-final-cta .sg-pricing-eyebrow { color: var(--sg-pricing-accent) !important; }
 .sg-pricing .sg-pricing-final-cta p:not(.sg-pricing-eyebrow) { color: rgba(255,255,255,.94) !important; margin-bottom: 22px; }
 @media (max-width: 991.98px) {
-  .sg-pricing-hero { padding-top: 78px; }
+.sg-pricing-hero { padding-top: 96px; }
   .sg-pricing-section { padding: 58px 0; }
   .sg-pricing-contact-strip { padding-bottom: 58px; }
 }
 @media (max-width: 767.98px) {
-  .sg-pricing-hero { padding: 52px 0 40px; }
+  .sg-pricing-hero { padding: 96px 0 40px; }
   .sg-pricing-hero-panel { border-radius: 16px; padding: 30px 18px 26px; }
   .sg-pricing-actions, .sg-pricing-contact-actions { align-items: stretch; flex-direction: column; }
   .sg-pricing-actions .sg-pricing-button { width: 100%; }
