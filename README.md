@@ -1,220 +1,212 @@
-# EDMOL – Matadi Baptist High School Management System Monrovia, Liberia
+# SchoolGear Liberia
+### All-in-One School Management System for Liberian Schools
 
-## Project Overview
+<p align="center">
+  <strong>Built for Schools. Designed for Liberia.</strong>
+</p>
 
-The **EDMOL School Management System** is a private, custom-built web application designed to support the academic and administrative operations of **EDMOL – Matadi Baptist High School Monrovia, Liberia**.
-
-The platform provides a centralized digital system for managing students, academic records, grading, and administrative activities within the school. It is designed to improve efficiency, accuracy, and organization in school data management.
-
-⚠️ **Note:** This project is a **private internal system** developed specifically for EDMOL – Matadi Baptist High School and is not intended for public distribution.
-
----
-
-## Student Management Admin Interface
-
-The system includes a fully interactive **Student Management Dashboard** that allows administrators to manage and monitor student records efficiently.
-
-### Dynamic Status Tabs
-
-Students are categorized by the following statuses:
-
-- Candidate
-- Admitted
-- Registered
-- Active
-- Dropout
-- Completed
-
-Each status tab is:
-
-- **Interactive:** Updates the student table dynamically without reloading the page.
-- **Responsive:** Works seamlessly across desktop and mobile devices.
-- **Enhanced with icons:** Each status includes visual icons for quick identification.
-- **Student count badges:** Displays the total number of students per category.
+<p align="center">
+  <a href="https://schoolgearliberia.com/">Official Website</a> •
+  <a href="https://schoolgearliberia.com/about-us">About SchoolGear</a> •
+  <a href="https://schoolgearliberia.com/pricing">Pricing</a>
+</p>
 
 ---
 
-### Search and Filter Functionality
+## About SchoolGear Liberia
 
-Administrators can quickly filter student records using reactive filters.
+**SchoolGear Liberia** is an education technology platform designed to help schools across Liberia digitize, simplify, and manage their academic and administrative operations through one centralized system.
 
-Available filters include:
+The platform provides schools with the tools they need to manage admissions, student records, staff, academic activities, grading, attendance, fees, report cards, and school communication.
 
-- Student name or Student ID
-- Intake
-- Shift
+SchoolGear is built around the practical needs of the Liberian education system, helping schools transition from manual paperwork and disconnected processes to organized, reliable digital operations.
 
-Filtering works instantly using **Livewire reactive components**, allowing the table to update automatically whenever a filter or status tab is selected.
+It is designed to serve multiple schools through a centralized SaaS platform, with each institution managing its own school information and authorized users.
 
----
+**Official Website:** https://schoolgearliberia.com/
 
-### Excel Export Functionality
-
-The system allows administrators to export student data into Excel format for reporting or offline analysis.
-
-Features include:
-
-- Export filtered student lists
-- Export based on status, search results, intake, or shift
-- Flexible export structure allowing additional columns or formatting
-
-Export implementation is handled by:
-
-```
-app/Exports/StudentsExport.php
-```
-
-The system uses **Laravel Excel (Maatwebsite package)** for generating downloadable Excel files.
+**Project:** SchoolGear Liberia  
+**Category:** Education Technology / SaaS  
+**Primary Market:** Liberia  
+**Founded:** July 2024  
+**Headquarters:** Monrovia, Liberia
 
 ---
 
-## Academic Grading System
+## Our Mission
 
-The platform includes a structured grading module used for recording and calculating student academic performance.
+To equip Liberian schools with accessible, practical, and reliable digital tools that improve school administration, strengthen accountability, and support better educational management.
 
-Features include:
+## Our Vision
 
-- Teacher grade entry interface
-- Semester-based academic assessments
-- Automatic subject average calculations
-- Automatic overall academic average calculation
-- Student ranking based on performance
-
-### Overall Academic Average Calculation
-
-The overall yearly academic average is calculated using the following formula:
-
-Overall Average =
-(Sum of all semester averages across all subjects) ÷ (Number of subjects × 2 semesters)
-
-Example:
-
-| Subject | Semester 1 | Semester 2 |
-| ------- | ---------- | ---------- |
-| Math    | 78         | 82         |
-| English | 75         | 80         |
-| Biology | 70         | 74         |
-
-Overall Average = **76.5**
+To contribute to a digitally connected education system across all 15 counties of Liberia by making modern school management technology accessible to educational institutions.
 
 ---
 
-### Student Ranking Logic
+## Core Platform Features
 
-Student ranking is determined by comparing the overall academic averages of students within the same grade level.
+### 1. Student and Admission Management
+- Online student applications and admissions.
+- Student registration and enrollment.
+- Student profiles and digital records.
+- Student ID and registration management.
+- Class assignment and student promotion.
+- Student data search, filtering, and Excel export.
 
-Steps involved:
+### 2. Academic Management
+- Academic year management.
+- Grade and class management.
+- Subject management.
+- Teacher assignments by class and subject.
+- Semester and yearly academic records.
+- Automated academic calculations.
+- Student performance tracking and ranking.
 
-1. Calculate each subject's semester averages.
-2. Calculate the yearly subject average.
-3. Compute the student's overall academic average.
-4. Sort students from highest to lowest average to determine class ranking.
+### 3. Grade Entry and Report Cards
+- Structured grade-entry interface.
+- Liberian academic grading format.
+- Six-period and two-examination assessment structure.
+- Automatic semester and yearly average calculations.
+- Grade locking and publication controls.
+- Academic audit trails.
+- Printable report cards.
+- QR-code report card verification.
 
-Example:
+### 4. Attendance Management
+- Student attendance tracking.
+- Staff attendance management.
+- Attendance by date, period, and subject.
+- Attendance summaries and reports.
+- Student attendance history.
+- Attendance locking and audit trails.
 
-| Student   | Average | Rank |
-| --------- | ------- | ---- |
-| Student A | 88      | 1st  |
-| Student B | 84      | 2nd  |
-| Student C | 79      | 3rd  |
+### 5. School Fees and Financial Records
+- Fee category management.
+- Student fee assignments.
+- Payment recording.
+- Printable payment receipts.
+- Student fee statements.
+- Fee collection summaries and reports.
 
----
+### 6. Staff and User Management
+- Staff account creation and management.
+- Custom roles and permissions.
+- Role-based access control.
+- Teacher class and subject assignments.
+- Administrative access management.
+- Email delivery of account information.
 
-## Role and Permission Management
+### 7. Student Portal
+- Secure student authentication.
+- Access to academic grades and results.
+- Semester academic records.
+- Attendance information.
+- Student profile management.
+- Personal account settings.
 
-The system implements **role-based access control** using the **Spatie Laravel Permission package**.
+### 8. School Communication
+- School announcements.
+- Administrative notifications.
+- Student and staff communication.
+- Centralized school information.
 
-This allows administrators to manage user permissions based on their responsibilities within the school.
-
-Capabilities include:
-
-- Creating multiple administrator accounts
-- Assigning specific permissions to each administrator
-- Restricting system modules based on roles
-- Tailoring system access to match daily administrative tasks
-
-This permission system ensures that each user only has access to the features required for their role.
-
-Example roles include:
-
-- Administrator
-- Teacher
-- Student
-
-Permissions can be assigned dynamically to control access to different system modules such as:
-
-- Student management
-- Grade entry
-- Report generation
-- System administration
-
----
-
-## Livewire Reactive Interface
-
-The system uses **Livewire** to create a reactive user interface without requiring heavy JavaScript frameworks.
-
-Benefits include:
-
-- Real-time updates to tables and dashboards
-- Instant search and filtering
-- Reduced page reloads
-- Simplified frontend and backend integration
-- Cleaner and more maintainable codebase
-
-Livewire components handle most of the dynamic interactions within the admin dashboard.
-
----
-
-## Technologies Used
-
-| Technology                  | Description                    |
-| --------------------------- | ------------------------------ |
-| Laravel 12.21               | Backend application framework  |
-| Livewire 4.1                | Reactive frontend components   |
-| Tailwind CSS                | User interface styling         |
-| Spatie Laravel Permission   | Role and permission management |
-| Laravel Excel (Maatwebsite) | Excel export functionality     |
-| PHP 8.3                     | Server-side programming        |
-| MySQL                       | Database management            |
-| Laragon                     | Local development environment  |
+### 9. Multi-School SaaS Architecture
+- Centralized platform for multiple schools.
+- Individual school accounts.
+- School-specific records and configurations.
+- Role-based access to institutional information.
+- School branding on relevant documents.
+- Responsive access across computers, tablets, and mobile devices.
 
 ---
 
-## System Architecture
+## Technology Stack
 
-The system follows a modern Laravel architecture including:
+The application is built using modern web technologies and a structured backend architecture.
 
-- MVC (Model–View–Controller) design pattern
-- Livewire component-based UI interactions
-- Role-based access control
-- Structured relational database schema for academic data
+| Technology | Purpose |
+|---|---|
+| Laravel | Backend application framework |
+| PHP | Server-side development |
+| Livewire | Reactive application interfaces |
+| Tailwind CSS | Frontend styling |
+| MySQL | Relational database management |
+| Spatie Laravel Permission | Role and permission management |
+| Laravel Excel | Spreadsheet export functionality |
 
----
-
-## Future Enhancements
-
-Planned improvements include:
-
-- WhatsApp parent notification system using Twilio
-- Student dashboard portal
-- Teacher academic dashboard
-- Printable report card generation
-- Online payment integration
+*The specific versions and additional dependencies are maintained in the project's dependency and configuration files.*
 
 ---
 
-## Developer
+## Project Background
 
-**Potiphar Vaye**
+SchoolGear Liberia was founded in July 2024 to address the challenges associated with manual school administration and fragmented academic record management in Liberia.
+
+The platform began with **EDMOL Memorial Baptist High School** as its first real school partner. The experience helped shape the development of a practical school management solution around the operational needs of Liberian educational institutions.
+
+SchoolGear is being developed with a broader objective: supporting schools throughout Liberia and contributing to the country's digital education transformation.
+
+---
+
+## Founder and Developer
+
+**Potiphar G Vaye**  
+Founder & CEO, SchoolGear Liberia  
 Software Developer & System Designer
 
-This system was designed and developed as a **custom digital solution** to support the academic and administrative operations of **EDMOL – Matadi Baptist High School**.
+SchoolGear Liberia was founded and its platform developed under the leadership of Potiphar G Vaye, who is responsible for the product's technical direction, software development, and continued improvement.
+
+**Project Ownership and Attribution**
+
+This repository contains the proprietary source code and implementation of the SchoolGear Liberia platform.
+
+All original software development contributions, source code, architecture, and associated project materials are protected by applicable intellectual property laws and subject to the ownership and rights of their respective owners.
+
+---
+
+## Repository Access and Security Notice
+
+**PRIVATE AND CONFIDENTIAL SOFTWARE REPOSITORY**
+
+This is a private repository belonging to the SchoolGear Liberia project. It is maintained exclusively for authorized development, maintenance, deployment, and project administration.
+
+Access to this repository is restricted to individuals who have received explicit authorization from the project owner.
+
+The following activities are strictly prohibited without prior written authorization:
+
+- Unauthorized modification or alteration of project files.
+- Copying or reproducing source code.
+- Redistributing, publishing, or sharing repository contents.
+- Creating unauthorized copies, forks, or derivative projects.
+- Selling, sublicensing, or commercially exploiting the software.
+- Transferring repository access to unauthorized individuals.
+- Removing or altering copyright, ownership, or developer attribution notices.
+
+**No permission to use, modify, reproduce, distribute, or commercially exploit this software is granted merely by accessing this repository.**
+
+Only the project owner or individuals expressly authorized by the project owner may approve changes, manage access, or authorize the use and distribution of this software.
+
+Unauthorized use or distribution may result in legal action under applicable laws.
 
 ---
 
 ## License
 
-This software is a **private proprietary system** developed exclusively for **EDMOL – Matadi Baptist High School Monrovia, Liberia**.
+**Proprietary Software – All Rights Reserved.**
 
-Unauthorized copying, modification, distribution, or use of this software without permission from the developer or the institution is strictly prohibited.
+Copyright © 2026 SchoolGear Liberia.
+
+This project is not open-source software. No MIT, Apache, GPL, or other open-source license applies.
+
+The source code is provided solely for authorized project purposes. No public license or general permission to use, modify, distribute, or reproduce any part of this project is granted.
+
+All rights reserved.
+
+---
+
+<p align="center">
+  <strong>SchoolGear Liberia</strong><br>
+  Building Digital Solutions for Educational Institutions.<br><br>
+  <a href="https://schoolgearliberia.com/">schoolgearliberia.com</a><br>
+  Monrovia, Liberia
+</p>
